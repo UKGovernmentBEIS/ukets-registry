@@ -446,7 +446,7 @@
             </li>
         </ol>
 
-        <form action="${url.loginAction}" class="${properties.kcFormClass!}" id="kc-totp-settings-form" method="post" trackid="${properties.gaTrackingId!}">
+        <form action="${url.loginAction}" class="${properties.kcFormClass!}" id="kc-totp-settings-form" method="post">
             <#assign hasError = (message?has_content && message.summary?has_content && (message.type != 'warning' || !isAppInitiatedAction??))>
             <div class="${properties.kcFormGroupClass!} ${hasError?then('govuk-form-group--error', '')}">
                 <#if hasError>
@@ -494,4 +494,3 @@
         </form>
     </#if>
 </@layout.registrationLayout>
-<script src="${url.resourcesPath}/js/${properties.gaScriptTag}"></script>

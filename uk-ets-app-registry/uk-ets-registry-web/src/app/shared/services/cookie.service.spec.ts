@@ -52,4 +52,20 @@ describe('CookieService', () => {
       '{"essential":true,"usage":true}'
     );
   });
+
+  it('should report analytics accepted when usage cookies were accepted', () => {
+    expect(service.analyticsAccepted()).toBeTruthy();
+  });
+
+  it('should report analytics not accepted when usage cookies were refused', () => {
+    document.cookie =
+      service.COOKIES_POLICY + '={"essential":true,"usage":false}';
+    expect(service.analyticsAccepted()).toBeFalsy();
+  });
+
+  it('should report analytics not accepted without a cookies policy', () => {
+    document.cookie =
+      service.COOKIES_POLICY + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    expect(service.analyticsAccepted()).toBeFalsy();
+  });
 });

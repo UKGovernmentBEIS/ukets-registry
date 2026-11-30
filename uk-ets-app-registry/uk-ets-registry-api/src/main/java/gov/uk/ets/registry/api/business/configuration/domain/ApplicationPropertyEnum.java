@@ -117,8 +117,15 @@ public enum ApplicationPropertyEnum {
 
     /**
      * The Google tracking id for google analytics
+     * @deprecated use {@link #GOOGLE_TAG_MANAGER_ID} instead.
      */
+    @Deprecated(forRemoval = true, since = "v6.4.0")
     GOOGLE_TRACKING_ID("google.tracking.id"),
+
+    /**
+     * The Google Tag Manager container id (GTM-XXXXXXX) that the web application loads after the user accepts analytics cookies
+     */
+    GOOGLE_TAG_MANAGER_ID("google.tag.manager.id"),
 
     /**
      * The password policy's minimum characters value

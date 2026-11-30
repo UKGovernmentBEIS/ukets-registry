@@ -51,7 +51,7 @@
 
     </head>
 
-    <body class="govuk-template__body govuk-frontend-supported" onload="checkIfCookiesNotAccepted()">
+    <body class="govuk-template__body govuk-frontend-supported" onload="checkIfCookiesNotAccepted()" data-gtm-container-id="${properties.gtmContainerId!}">
 
     <script>
       document.body.className = ((document.body.className) ? document.body.className + ' js-enabled' : 'js-enabled');

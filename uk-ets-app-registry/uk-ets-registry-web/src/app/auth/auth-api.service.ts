@@ -10,6 +10,7 @@ import { catchError, switchMap } from 'rxjs/operators';
 import 'core-js/features/url-search-params';
 import { AccountAccess } from './auth.model';
 import { UK_ETS_REGISTRY_API_BASE_URL } from '@registry-web/app.tokens';
+import { GaFactoryService } from '@google-analytics/services/ga-factory.service';
 
 @Injectable()
 export class AuthApiService {
@@ -21,7 +22,8 @@ export class AuthApiService {
     @Inject(UK_ETS_REGISTRY_API_BASE_URL)
     ukEtsRegistryApiBaseUrl: string,
     private keycloak: KeycloakService,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private gaFactoryService: GaFactoryService
   ) {
     this.accountAccessApiUrl = `${ukEtsRegistryApiBaseUrl}/account/auth`;
   }
@@ -60,6 +62,7 @@ export class AuthApiService {
    * Redirects to login of keycloak authorization server.
    */
   login(options: KeycloakLoginOptions): Observable<any> {
+    this.gaFactoryService.markSignInStarted();
     const login: Promise<void> = this.keycloak.login(options);
 
     // Creates the observable object

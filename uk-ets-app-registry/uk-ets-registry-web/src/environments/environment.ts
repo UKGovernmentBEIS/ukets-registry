@@ -46,7 +46,7 @@ export const environment = {
   ukEtsPasswordValidationApiBaseUrl:
     'http://localhost:8096/api-password-validate',
   keycloakOptions,
-  gtag: 'https://www.googletagmanager.com/gtag/js?id=',
+  gtm: 'https://www.googletagmanager.com/gtm.js?id=',
   documentGuidePath: './assets/documentation/',
   documentGuideFilename: 'UK Registry Document Guide v4.0.pdf',
   documentSurrenderGuideFilename:

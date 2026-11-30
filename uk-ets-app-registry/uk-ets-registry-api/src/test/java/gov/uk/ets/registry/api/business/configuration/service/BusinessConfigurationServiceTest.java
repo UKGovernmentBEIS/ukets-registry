@@ -20,7 +20,7 @@ class BusinessConfigurationServiceTest {
     @BeforeEach
     public void setup() {
         env.setProperty("business.property.transaction.allocation-year", "2021");
-        env.setProperty("google.tracking.id", "UA-189174351-1");
+        env.setProperty("google.tag.manager.id", "GTM-NBHTPKHZ");
         businessConfigurationService = new BusinessConfigurationServiceImpl(env);
     }
 
@@ -30,6 +30,6 @@ class BusinessConfigurationServiceTest {
 
         assertTrue(applicationProperties != null && !applicationProperties.isEmpty());
         assertEquals("2021", applicationProperties.get("business.property.transaction.allocation-year"));
-        assertEquals("UA-189174351-1", applicationProperties.get("google.tracking.id"));
+        assertEquals("GTM-NBHTPKHZ", applicationProperties.get("google.tag.manager.id"));
     }
 }

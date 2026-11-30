@@ -1,144 +1,87 @@
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
+import { CookieService } from '@shared/services/cookie.service';
 
-declare let gtag;
+export type DataLayerEvent = { [key: string]: unknown };
 
-export interface gaEvent {
-  eventCategory: string;
-  eventAction: string;
-  eventLabel?: string;
-  eventValue?: number;
-}
-
-export interface Goal {
-  name: string;
-  time: number;
-}
-
+/**
+ * Google Tag Manager for the registry web application.
+ *
+ * The container is loaded only after the user has accepted cookies that measure
+ * website use (see GoogleAnalyticsEffects). Events can be pushed before that:
+ * they wait in the page's data layer array and are processed by Tag Manager
+ * when it starts. Nothing leaves the browser until then, and nothing is kept
+ * between pages.
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class GaFactoryService {
-  private gtagDisabled = false;
-  private trackingId = '';
+  static readonly SIGN_IN_STARTED_KEY = 'uk_ets_sign_in_started';
 
-  private useGA(): boolean {
-    return (
-      this.trackingId && window['gtag'] !== undefined && !this.gtagDisabled
-    );
+  private loaded = false;
+
+  constructor(private cookieService: CookieService) {}
+
+  isLoaded(): boolean {
+    return this.loaded;
   }
 
   /**
-   *  Install global site tag (gtag.js) into the application
+   * Installs the Tag Manager container script (gtm.js), once per page load.
+   * @param containerId the container id (GTM-XXXXXXX) from the registry configuration
    */
-
-  public initGA(trackingId) {
-    this.trackingId = trackingId;
-
-    const gTagScript = document.createElement('script');
-    gTagScript.async = true;
-    gTagScript.src = environment.gtag + this.trackingId;
-    document.head.appendChild(gTagScript);
-
-    if (window['gtag']) {
-      return window['gtag'];
-    }
-
-    window['dataLayer'] = window['dataLayer'] || [];
-
-    function gtag(...args) {
-      // Disable the following rule based on ECMAScripts ES5 environment
-      // https://eslint.org/docs/rules/prefer-rest-params#when-not-to-use-it
-      // eslint-disable-next-line prefer-rest-params
-      window['dataLayer'].push(arguments);
-    }
-
-    gtag('js', new Date());
-    gtag('config', this.trackingId, {
-      send_page_view: false,
-    });
-
-    return (window['gtag'] = gtag);
-  }
-
-  /**
-   * Send manually a pageview hit to Google Analytics
-   * @param url
-   */
-
-  public pageViewEmitter(url: string): void {
-    if (!this.useGA()) return;
-    gtag('config', this.trackingId, {
-      page_path: url,
-    });
-  }
-
-  public customPageView({ eventAction, eventPagePath }): void {
-    if (!this.useGA()) return;
-    gtag('event', eventAction, {
-      page_path: eventPagePath,
-    });
-  }
-
-  /**
-   * Enable/ disable pageviews accordingly
-   * @param sendViews
-   */
-
-  public sendPageviews(sendViews: boolean) {
-    if (!this.useGA()) {
+  initTagManager(containerId: string): void {
+    if (!containerId || this.loaded) {
       return;
     }
-    gtag('set', {
-      send_page_view: sendViews,
-    });
+    this.loaded = true;
+    this.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = environment.gtm + containerId;
+    document.head.appendChild(script);
   }
 
   /**
-   * Send Google Analytics Events
+   * Pushes an event to the data layer. Values must come from fixed lists or be
+   * counts: never names, email addresses, account, request or user identifiers,
+   * quantities or free text.
    */
-
-  public eventEmitter({
-    eventCategory,
-    eventAction,
-    eventLabel,
-    eventValue,
-  }: gaEvent): void {
-    if (!this.useGA()) return;
-    gtag('event', eventAction, {
-      event_category: eventCategory,
-      event_label: eventLabel,
-      value: eventValue,
-    });
+  push(event: DataLayerEvent): void {
+    const w = window as unknown as { dataLayer?: DataLayerEvent[] };
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push(event);
   }
 
   /**
-   * Send user timing information to Google Analytics
-   * @param name
-   * A string to identify the variable being recorded
-   * @param time
-   * The number of milliseconds in elapsed time
-   * to report to Google Analytics
-   * @param category
-   * the name of user activity we want to track
+   * Records that the user started a sign-in (sign-in link, timed-out page,
+   * registration confirmation or a protected route). It is read once on the
+   * page load that completes the sign-in. The flag exists only for analytics,
+   * so it is set only when analytics cookies have been accepted.
    */
-  public setDuration({ name, time, category }) {
-    if (!this.useGA()) return;
-    gtag('event', 'timing_complete', {
-      name: name,
-      value: time,
-      event_category: category,
-    });
+  markSignInStarted(): void {
+    if (!this.cookieService.analyticsAccepted()) {
+      return;
+    }
+    try {
+      sessionStorage.setItem(GaFactoryService.SIGN_IN_STARTED_KEY, '1');
+    } catch {
+      // storage unavailable: the sign-in still works, it is just not counted
+    }
   }
 
-  public optOutMeasurement(status: boolean): void {
-    let windowGA = window[`ga-disable-${this.trackingId}`];
-    if (status) {
-      windowGA = status;
+  /**
+   * True once, on the page load that completed a sign-in the user started.
+   */
+  consumeSignInStarted(): boolean {
+    try {
+      const started =
+        sessionStorage.getItem(GaFactoryService.SIGN_IN_STARTED_KEY) === '1';
+      sessionStorage.removeItem(GaFactoryService.SIGN_IN_STARTED_KEY);
+      return started;
+    } catch {
+      return false;
     }
-    if (windowGA) {
-      windowGA = status;
-    }
-    this.gtagDisabled = status;
   }
 }

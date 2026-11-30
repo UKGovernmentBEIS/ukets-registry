@@ -40,7 +40,7 @@ export const environment = {
   ukEtsUILogsApiBaseUrl: '/api-ui-logs',
   ukEtsPublicationApiBaseUrl: '/api-publication',
   keycloakOptions,
-  gtag: 'https://www.googletagmanager.com/gtag/js?id=',
+  gtm: 'https://www.googletagmanager.com/gtm.js?id=',
   documentGuidePath: './assets/documentation/',
   documentGuideFilename: 'UK Registry Document Guide v4.0.pdf',
   documentSurrenderGuideFilename:

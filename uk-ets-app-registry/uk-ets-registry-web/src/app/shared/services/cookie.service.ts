@@ -15,17 +15,17 @@ export class CookieService {
     ); // Valid for 1 year
     this.setCookie(this.PREFERENCES_SET_COOKIE, 'true', {
       // secure: true,
-      expires: d
+      expires: d,
     });
     this.setCookie(
       this.COOKIES_POLICY,
       JSON.stringify({
         essential: true,
-        usage: true
+        usage: true,
       }),
       {
         // secure: true,
-        expires: d
+        expires: d,
       }
     );
     return true;
@@ -36,6 +36,20 @@ export class CookieService {
    */
   notAccepted() {
     return this.getCookie(this.PREFERENCES_SET_COOKIE) === null;
+  }
+
+  /**
+   * Check if the user has accepted cookies that measure website use ("usage" in
+   * the cookies policy), either with "Accept all cookies" on the banner or on the
+   * cookies page.
+   */
+  analyticsAccepted(): boolean {
+    try {
+      const policy = JSON.parse(this.getCookie(this.COOKIES_POLICY));
+      return policy !== null && policy.usage === true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -54,7 +68,7 @@ export class CookieService {
   private setCookie(name, value, options) {
     const cookieOptions = {
       path: '/',
-      ...options
+      ...options,
     };
 
     if (cookieOptions.expires instanceof Date) {
@@ -63,7 +77,7 @@ export class CookieService {
 
     let updatedCookie = name + '=' + value;
 
-    Object.keys(cookieOptions).forEach(option => {
+    Object.keys(cookieOptions).forEach((option) => {
       updatedCookie += '; ' + option;
       const optionValue = cookieOptions[option];
       if (optionValue !== true) {
