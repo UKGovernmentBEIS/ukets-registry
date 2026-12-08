@@ -252,6 +252,9 @@ public class AccountDTOFactory {
             accountDetailsDTO.setExcludedFromBilling(account.isExcludedFromBilling());
             accountDetailsDTO.setExcludedFromBillingRemarks(account.getExcludedFromBillingRemarks());
         }
+        if (account.getRaContact() != null && authorizationService.hasScopePermission(Scope.SCOPE_ACTION_ANY_ADMIN)) {
+            accountDetailsDTO.setRaContact(userConversionService.convert(account.getRaContact()));
+        }
         setupAccountHolderDTO(accountDTO, accountDetailsDTO, account);
         setupSalesContactDetailsDTO(accountDetailsDTO, account);
         Optional.ofNullable(account.getContact()).ifPresent(

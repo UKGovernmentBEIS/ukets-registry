@@ -26,6 +26,8 @@ export enum RequestType {
    */
   PRINT_ENROLMENT_LETTER_REQUEST = 'PRINT_ENROLMENT_LETTER_REQUEST',
 
+  SEND_REGISTRY_ACTIVATION_CODE = 'SEND_REGISTRY_ACTIVATION_CODE',
+
   /**
    * The transaction request.
    */
@@ -400,6 +402,16 @@ export const REQUEST_TYPE_VALUES: Record<RequestType, RequestTypeValues> = {
     approvalText: 'Explain why you are approving this request (optional)',
     rejectionText: 'Why are you rejecting this request ?',
     confirmationText: 'Download the letter and select "Complete task"',
+    goToConfirmationPageAfterCompletion: false,
+    requiresOtpVerificationOnApproval: false,
+    completeOnly: true,
+  },
+  SEND_REGISTRY_ACTIVATION_CODE: {
+    label: 'Send registry activation code',
+    headingText: 'request',
+    approvalText: 'Explain why you are approving this request (optional)',
+    rejectionText: 'Why are you rejecting this request ?',
+    confirmationText: 'Check the information and select "Complete task"',
     goToConfirmationPageAfterCompletion: false,
     requiresOtpVerificationOnApproval: false,
     completeOnly: true,

@@ -28,7 +28,7 @@ import gov.uk.ets.registry.api.task.domain.Task;
 import gov.uk.ets.registry.api.task.domain.types.EventType;
 import gov.uk.ets.registry.api.task.domain.types.RequestStateEnum;
 import gov.uk.ets.registry.api.task.domain.types.RequestType;
-import gov.uk.ets.registry.api.task.printenrolmentletter.PrintEnrolmentLetterTaskService;
+import gov.uk.ets.registry.api.task.printenrolmentletter.SendRegistryActivationCodeTaskService;
 import gov.uk.ets.registry.api.task.repository.TaskRepository;
 import gov.uk.ets.registry.api.task.service.TaskEventService;
 import gov.uk.ets.registry.api.task.web.model.UserDetailsUpdateTaskDetailsDTO;
@@ -112,7 +112,7 @@ public class UserService {
     private final PersistenceService persistenceService;
     private final UploadedFilesRepository uploadedFilesRepository;
     private final UserFileRepository userFileRepository;
-    private final PrintEnrolmentLetterTaskService printEnrolmentLetterTaskService;
+    private final SendRegistryActivationCodeTaskService sendRegistryActivationCodeTaskService;
     private final TaskRepository taskRepository;
     private final TaskEventService taskEventService;
     private final ServiceAccountAuthorizationService serviceAccountAuthorizationService;
@@ -134,7 +134,7 @@ public class UserService {
                        PersistenceService persistenceService,
                        UploadedFilesRepository uploadedFilesRepository,
                        UserFileRepository userFileRepository,
-                       PrintEnrolmentLetterTaskService printEnrolmentLetterTaskService,
+                       SendRegistryActivationCodeTaskService sendRegistryActivationCodeTaskService,
                        TaskRepository taskRepository, TaskEventService taskEventService,
                        ServiceAccountAuthorizationService serviceAccountAuthorizationService,
                        ReportRequestAddRemoveRoleService reportRequestAddRemoveRoleService, 
@@ -151,7 +151,7 @@ public class UserService {
         this.persistenceService = persistenceService;
         this.uploadedFilesRepository = uploadedFilesRepository;
         this.userFileRepository = userFileRepository;
-        this.printEnrolmentLetterTaskService = printEnrolmentLetterTaskService;
+        this.sendRegistryActivationCodeTaskService = sendRegistryActivationCodeTaskService;
         this.taskRepository = taskRepository;
         this.taskEventService = taskEventService;
         this.serviceAccountAuthorizationService = serviceAccountAuthorizationService;
@@ -453,7 +453,7 @@ public class UserService {
             this.validateUser(registeredUser);
             KeycloakUser keycloakUser = userAdministrationService.updateUserState(registeredUser.getIamIdentifier(), UserStatus.VALIDATED);
             String action = "User validated";
-            printEnrolmentLetterTaskService.create(registeredUser, currentUser, task);
+            sendRegistryActivationCodeTaskService.create(registeredUser, currentUser, task);
             eventService.createAndPublishEvent(registeredUser.getUrid(), currentUser.getUrid(),
                 "", EventType.USER_VALIDATED, action);
             action = "Registry activation code issued";
@@ -529,14 +529,15 @@ public class UserService {
         // this is because we update the enrolment info at task creation, so the check for the date doesn't make sense
         // for a task that is not yet approved
         List<Task> tasks = taskRepository
-            .findPendingTasksByTypeAndUser(RequestType.PRINT_ENROLMENT_LETTER_REQUEST, currentUser.getUrid());
+            .findPendingTasksByTypesAndUser(List.of(RequestType.PRINT_ENROLMENT_LETTER_REQUEST,RequestType.SEND_REGISTRY_ACTIVATION_CODE),
+                    currentUser.getUrid());
         if (!tasks.isEmpty()) {
             throw UserActionException.create(UserActionError.ENROLMENT_KEY_TASK_PENDING);
         }
         //generate a new RAC for this user (also expires the existing code)
         updateEnrolmentInfo(currentUser);
         //create a new print letter task for the new RAC
-        Task printEnrolmentLetterTask = printEnrolmentLetterTaskService.create(currentUser, currentUser, null);
+        Task printEnrolmentLetterTask = sendRegistryActivationCodeTaskService.create(currentUser, currentUser, null);
         return printEnrolmentLetterTask.getRequestId();
     }
 
@@ -1058,7 +1059,8 @@ public class UserService {
 															RequestType.AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
 															RequestType.AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST,
 															RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,
-                                                            RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+                                                            RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+                                                            RequestType.SEND_REGISTRY_ACTIVATION_CODE);
 
 		if(CollectionUtils.isNotEmpty(taskRepository.findPendingTasksByTypesAndUser(blockingTaskTypes, urid))) {
 			throw new BusinessRuleErrorException(ErrorBody.from(REQUESTS_PENDING_APPROVAL_ERROR_MSG));

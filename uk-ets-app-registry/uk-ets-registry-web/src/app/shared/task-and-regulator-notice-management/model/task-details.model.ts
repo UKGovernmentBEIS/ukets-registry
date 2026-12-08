@@ -65,6 +65,12 @@ export interface EnrolmentLetterTaskDetails extends TaskDetailsBase {
   fileSize: string;
 }
 
+export interface SendRegistryActivationCodeTaskDetails extends TaskDetailsBase {
+  taskType: RequestType.SEND_REGISTRY_ACTIVATION_CODE;
+  email: string;
+  activationCode: string;
+}
+
 export interface TrustedAccountTaskDetails extends TaskDetailsBase {
   taskType:
     | RequestType.ADD_TRUSTED_ACCOUNT_REQUEST
@@ -275,6 +281,7 @@ export type TaskDetails =
   | AccountOpeningTaskDetails
   | TransactionTaskDetailsBase
   | EnrolmentLetterTaskDetails
+  | SendRegistryActivationCodeTaskDetails
   | TrustedAccountTaskDetails
   | TransactionRuleUpdateTaskDetails
   | AuthoriseRepresentativeTaskDetails

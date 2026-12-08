@@ -3,7 +3,34 @@ package gov.uk.ets.registry.api.notification.emailgeneration;
 import freemarker.template.Configuration;
 import gov.uk.ets.registry.api.common.mail.MailConfiguration;
 import gov.uk.ets.registry.api.file.upload.allocationtable.notification.UploadAllocationTableEmailNotification;
-import gov.uk.ets.registry.api.notification.*;
+import gov.uk.ets.registry.api.notification.AccountClosureGroupNotification;
+import gov.uk.ets.registry.api.notification.AccountOpeningGroupNotification;
+import gov.uk.ets.registry.api.notification.AccountProposalGroupNotification;
+import gov.uk.ets.registry.api.notification.AccountSendInvitationGroupNotification;
+import gov.uk.ets.registry.api.notification.AccountUpdateGroupNotification;
+import gov.uk.ets.registry.api.notification.AccountWithholdUpdateGroupNotification;
+import gov.uk.ets.registry.api.notification.BankHolidaysAddedGroupNotification;
+import gov.uk.ets.registry.api.notification.BankHolidaysNeedReviewGroupNotification;
+import gov.uk.ets.registry.api.notification.BankHolidaysUpdateFailedGroupNotification;
+import gov.uk.ets.registry.api.notification.DocumentRequestGroupNotification;
+import gov.uk.ets.registry.api.notification.DocumentRequestReminderGroupNotification;
+import gov.uk.ets.registry.api.notification.EmailChangeUserStatusNotification;
+import gov.uk.ets.registry.api.notification.LoginErrorNotification;
+import gov.uk.ets.registry.api.notification.NotificationProperties;
+import gov.uk.ets.registry.api.notification.OtpSetNotification;
+import gov.uk.ets.registry.api.notification.PaymentCompletedGroupNotification;
+import gov.uk.ets.registry.api.notification.PaymentReminderNotification;
+import gov.uk.ets.registry.api.notification.PaymentRequestGroupNotification;
+import gov.uk.ets.registry.api.notification.RecoveryEmailChangeNotification;
+import gov.uk.ets.registry.api.notification.RequestDeadlineNotification;
+import gov.uk.ets.registry.api.notification.RequestResetPasswordLinkNotification;
+import gov.uk.ets.registry.api.notification.ResetPasswordSuccessNotification;
+import gov.uk.ets.registry.api.notification.SendRegistryActivationCodeCompletedGroupNotification;
+import gov.uk.ets.registry.api.notification.TokenChangeNotification;
+import gov.uk.ets.registry.api.notification.TransactionRelatedGroupNotification;
+import gov.uk.ets.registry.api.notification.TrustedAccountUpdateDescriptionGroupNotification;
+import gov.uk.ets.registry.api.notification.UserDeactivationNotification;
+import gov.uk.ets.registry.api.notification.UserDetailsUpdateNotification;
 import gov.uk.ets.registry.api.notification.integration.AccountOpeningSuccessOutcomeNotification;
 import gov.uk.ets.registry.api.notification.integration.AccountUpdatingSuccessOutcomeNotification;
 import gov.uk.ets.registry.api.notification.integration.IntegrationDisabledNotification;
@@ -200,6 +227,18 @@ public class EmailGeneratorSelector {
             case ACCOUNT_WITHHOLD_UPDATE:
                 return new AccountWithholdUpdateEmailGenerator(notificationProperties, (AccountWithholdUpdateGroupNotification) groupNotification,
                         freemarkerConfiguration, mailConfiguration);
+            case E1_NEW_BANK_HOLIDAYS_ADDED:
+                return new BankHolidaysAddedEmailGenerator(notificationProperties,
+                        (BankHolidaysAddedGroupNotification) groupNotification, freemarkerConfiguration, mailConfiguration);
+            case E2_BANK_HOLIDAYS_UPDATE_FAILED:
+                return new BankHolidaysUpdateFailedEmailGenerator(notificationProperties,
+                        (BankHolidaysUpdateFailedGroupNotification) groupNotification, freemarkerConfiguration, mailConfiguration);
+            case E4_BANK_HOLIDAYS_NEED_REVIEW:
+                return new BankHolidaysNeedReviewEmailGenerator(notificationProperties,
+                        (BankHolidaysNeedReviewGroupNotification) groupNotification, freemarkerConfiguration, mailConfiguration);
+            case SEND_REGISTRY_ACTIVATION_CODE_COMPLETED:
+                return new SendRegistryActivationCodeCompletedEmailGenerator(notificationProperties,
+                        (SendRegistryActivationCodeCompletedGroupNotification) groupNotification, freemarkerConfiguration, mailConfiguration);                
             default:
                 return new DoNothingEmailGenerator();
         }

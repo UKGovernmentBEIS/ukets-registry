@@ -50,6 +50,7 @@ import gov.uk.ets.registry.api.account.web.model.AccountHolderRepresentativeDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountHoldingDetailsDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountHoldingsSummaryDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountHoldingsSummaryResultDTO;
+import gov.uk.ets.registry.api.account.web.model.AccountRAContactOptionDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountStatusActionOptionDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountStatusChangeDTO;
 import gov.uk.ets.registry.api.account.web.model.AuthorisedRepresentativeDTO;
@@ -114,6 +115,8 @@ import gov.uk.ets.registry.api.transaction.service.TransactionProposalService;
 import gov.uk.ets.registry.api.transaction.service.TransactionProposalTaskService;
 import gov.uk.ets.registry.api.transaction.shared.TransactionSearchCriteria;
 import gov.uk.ets.registry.api.user.domain.User;
+import gov.uk.ets.registry.api.user.domain.UserRole;
+import gov.uk.ets.registry.api.user.domain.UserStatus;
 import gov.uk.ets.registry.api.user.repository.UserRepository;
 import gov.uk.ets.registry.api.user.service.UserService;
 import gov.uk.ets.registry.usernotifications.EmitsGroupNotifications;
@@ -1451,6 +1454,28 @@ public class AccountService {
         return searchableTransactionRepository.search(filter, pageable);
     }
 
+    /**
+     * Fetches enrolled senior and junior registry administrators
+     * to populate the Account Details Update form RAContact drop-down list.
+     * 
+     * @return a list of AccountRAContactOptionDTO
+     */
+    public List<AccountRAContactOptionDTO> getCandidateRAContacts() {
+        return userService.findUsersByRoleNameAndState(
+                    List.of(UserRole.JUNIOR_REGISTRY_ADMINISTRATOR.getKeycloakLiteral(),
+                        UserRole.SENIOR_REGISTRY_ADMINISTRATOR.getKeycloakLiteral()),
+                    List.of(UserStatus.ENROLLED)).
+                stream().
+                map(u -> AccountRAContactOptionDTO.
+                         builder().
+                         urid(u.getUrid()).
+                         firstName(u.getFirstName()).
+                         lastName(u.getLastName()).
+                         alsoKnownAs(u.getKnownAs()).
+                         build()).
+                toList();
+    }
+    
     private void throwBusinessException(int code, String error) {
         throw new BusinessCheckException(new BusinessCheckError(code, error));
     }
@@ -1488,6 +1513,17 @@ public class AccountService {
             contact.setId(account.getContact().getId());
             account.setContact(contact);
             persistenceService.save(contact);
+        }
+        
+        boolean isSeniorOrJuniorAdmin = authorizationService.hasClientRole(UserRole.SENIOR_REGISTRY_ADMINISTRATOR) ||
+                    authorizationService.hasClientRole(UserRole.JUNIOR_REGISTRY_ADMINISTRATOR);
+        if (isSeniorOrJuniorAdmin && isETSorTradingAccount(account)) {
+            if (updatedAccountDetailsDTO.getRaContact() != null && updatedAccountDetailsDTO.getRaContact().getUrid() != null) {
+                final User raContact = userService.getUserByUrid(updatedAccountDetailsDTO.getRaContact().getUrid());
+                account.setRaContact(raContact);
+            } else {
+                account.setRaContact(null);
+            }
         }
         AccountDTO accountDTO = accountDTOFactory.create(account);
         //Traders accounts are not audited for diffs.
@@ -1788,5 +1824,12 @@ public class AccountService {
                 }
             });
         }
+    }
+
+    private boolean isETSorTradingAccount(Account account) {
+        return account.getRegistryAccountType().equals(RegistryAccountType.OPERATOR_HOLDING_ACCOUNT)
+                || account.getRegistryAccountType().equals(RegistryAccountType.AIRCRAFT_OPERATOR_HOLDING_ACCOUNT)
+                || account.getRegistryAccountType().equals(RegistryAccountType.MARITIME_OPERATOR_HOLDING_ACCOUNT)
+                || account.getRegistryAccountType().equals(RegistryAccountType.TRADING_ACCOUNT);
     }
 }

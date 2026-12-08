@@ -25,6 +25,7 @@ import gov.uk.ets.registry.api.account.web.model.AccountHoldingDetailsDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountHoldingDetailsDTO.UnitBlockDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountHoldingsSummaryResultDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountOperatorDetailsUpdateDTO;
+import gov.uk.ets.registry.api.account.web.model.AccountRAContactOptionDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountStatusActionOptionDTO;
 import gov.uk.ets.registry.api.account.web.model.AccountStatusChangeDTO;
 import gov.uk.ets.registry.api.account.web.model.InstallationSearchResultDTO;
@@ -216,6 +217,14 @@ public class AccountController {
         return new ResponseEntity<>(accountDTO, HttpStatus.OK);
     }
 
+    @Protected({
+        SeniorOrJuniorAdministratorRule.class
+    })
+    @GetMapping(path = "accounts.get.candidate.ra.contacts")
+    public List<AccountRAContactOptionDTO> getCandidateRAContacts() {
+        return accountService.getCandidateRAContacts();
+    }    
+    
     /**
      * Searches for accounts according to criteria and returns the page of sorted results as
      * the pageParameters argument instructs

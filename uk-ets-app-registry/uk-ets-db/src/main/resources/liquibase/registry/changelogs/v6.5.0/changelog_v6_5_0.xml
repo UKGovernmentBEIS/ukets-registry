@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet id="6_5_0_ADD_RA_CONTACT_COLUMN_TO_ACCOUNT" author="dimopoulosc" context="migrate">
+        <comment>Add RA contact column to account table</comment>
+        <sql>
+            ALTER TABLE "account" ADD COLUMN IF NOT EXISTS "ra_contact" BIGINT DEFAULT NULL;
+
+            ALTER TABLE "account" ADD CONSTRAINT "fk_account_ra_contact_users"
+            FOREIGN KEY ("ra_contact") REFERENCES "users" ("id");
+
+            COMMENT ON COLUMN "account"."ra_contact" IS 'Reference to the user assigned as RA contact.';
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE "account" DROP COLUMN IF EXISTS "ra_contact";
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

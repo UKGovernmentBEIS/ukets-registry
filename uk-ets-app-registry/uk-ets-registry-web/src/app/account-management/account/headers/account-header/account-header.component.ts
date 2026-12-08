@@ -92,4 +92,12 @@ export class AccountHeaderComponent {
   get accountDetailsName() {
     return this.accountDetails?.name || '';
   }
+
+  get accountRAContactName(): string {
+    const raContact = this.accountDetails?.raContact;
+
+    return raContact
+      ? `${raContact.firstName ?? ''} ${raContact.lastName ?? ''}`.trim()
+      : '';
+  }
 }

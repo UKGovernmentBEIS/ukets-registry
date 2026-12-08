@@ -22,6 +22,8 @@ import gov.uk.ets.registry.api.common.view.AddressDTO;
 import gov.uk.ets.registry.api.common.view.EmailAddressDTO;
 import gov.uk.ets.registry.api.common.view.PhoneNumberDTO;
 import gov.uk.ets.registry.api.transaction.domain.type.AccountType;
+import gov.uk.ets.registry.api.user.domain.User;
+import gov.uk.ets.registry.api.user.service.UserService;
 import jakarta.validation.constraints.NotEmpty;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.EnumUtils;
@@ -43,6 +45,7 @@ import java.util.Optional;
 public class AccountValidator {
 
     private final AccountService accountService;
+    private final UserService userService;
 
     private static int firstYear = 2021;
     private int minNumOfARs;
@@ -61,12 +64,13 @@ public class AccountValidator {
         @NotEmpty @Value("${business.property.account.max.number.of.authorised.representatives}") Integer maxNumOfARs,
         @NotEmpty @Value("#{${business.property.account.opening.min.number.of.authorised.representatives.per.account.type.map}}") Map<String, Integer> minNumOfARsForAccountOpeningPerType,
         @NotEmpty @Value("#{${business.property.account.opening.max.number.of.authorised.representatives.per.account.type.map}}") Map<String, Integer> maxNumOfARsForAccountOpeningPerType,
-        AccountService accountService) {
+        AccountService accountService, UserService userService) {
         this.minNumOfARs = minNumOfARs;
         this.maxNumOfARs = maxNumOfARs;
         this.minNumOfARsForAccountOpeningPerType = minNumOfARsForAccountOpeningPerType;
         this.maxNumOfARsForAccountOpeningPerType = maxNumOfARsForAccountOpeningPerType;
         this.accountService = accountService;
+        this.userService = userService;
     }
 
     /**
@@ -162,6 +166,25 @@ public class AccountValidator {
         if (AccountType.getTypesWithBillingDetails().contains(accountType)) {
             validateAddress(errors, accountDetails.getAddress(), source); //billing address
             validateBillingDetails(errors, accountDetails.getBillingContactDetails(), source);
+        }
+
+        if (accountDetails.getRaContact() != null
+                && accountDetails.getRaContact().getUrid() != null) {
+            final User user =
+                    userService.getUserByUrid(accountDetails.getRaContact().getUrid());
+
+            Optional.ofNullable(user).ifPresentOrElse(
+                    u -> {
+                        if (!userService.isSeniorOrJuniorAdminUser(u)) {
+                            errors.add(new Violation(
+                                    String.format("%s.raContact", source),
+                                    "RA contact URID is not Registry Admin"));
+                        }
+                    },
+                    () -> errors.add(new Violation(
+                            String.format("%s.raContact", source),
+                            "RA contact URID is invalid"))
+            );
         }
     }
 

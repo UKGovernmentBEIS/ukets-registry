@@ -5,8 +5,14 @@ import {
   selectAccount,
   selectAccountDetailsForEdit,
   selectAccountDetailsSameBillingAddress,
+  selectCandidateRAContacts,
 } from '@account-management/account/account-details/account.selector';
-import { Account, AccountDetails, AccountType } from '@shared/model/account';
+import {
+  Account,
+  AccountDetails,
+  AccountRAContact,
+  AccountType,
+} from '@shared/model/account';
 import { IUkOfficialCountry } from '@shared/countries/country.interface';
 import { selectCountries } from '@registry-web/registration/check-answers-and-submit/check-answers-and-submit.selectors';
 import { ErrorDetail } from '@shared/error-summary';
@@ -22,6 +28,7 @@ import { selectCountryCodes } from '@shared/shared.selector';
 import { isAdmin, isSeniorAdmin } from '@registry-web/auth/auth.selector';
 import { IsBillablePipe } from '@registry-web/shared/pipes';
 import { AccountDetailsWizardRoutes } from '@registry-web/account-opening/account-details/account-details-wizard-properties';
+import { Option } from '@shared/form-controls/uk-select-input/uk-select.model';
 
 @Component({
   selector: 'app-edit-account-details-container',
@@ -29,6 +36,7 @@ import { AccountDetailsWizardRoutes } from '@registry-web/account-opening/accoun
     <app-account-details-form
       [updateMode]="true"
       [accountDetails]="accountDetails$ | async"
+      [candidateRAContacts]="candidateRAContacts$ | async"
       [countries]="countries$ | async"
       [countryCodes]="countryCodes$ | async"
       [isAdmin]="isAdmin$ | async"
@@ -61,6 +69,7 @@ export class EditAccountDetailsContainerComponent implements OnInit {
   isSeniorAdmin$: Observable<boolean>;
   accountDetailsSameBillingAddress$: Observable<boolean>;
   showSalesContact$: Observable<boolean>;
+  candidateRAContacts$: Observable<AccountRAContact[]>;
 
   readonly billingRoute = AccountDetailsWizardRoutes.BILLING_DETAILS;
 
@@ -73,6 +82,7 @@ export class EditAccountDetailsContainerComponent implements OnInit {
   ngOnInit(): void {
     this.account$ = this.store.select(selectAccount);
     this.accountDetails$ = this.store.select(selectAccountDetailsForEdit);
+    this.candidateRAContacts$ = this.store.select(selectCandidateRAContacts);
     this.countries$ = this.store.select(selectCountries);
     this.countryCodes$ = this.store.select(selectCountryCodes);
     this.isAdmin$ = this.store.select(isAdmin);

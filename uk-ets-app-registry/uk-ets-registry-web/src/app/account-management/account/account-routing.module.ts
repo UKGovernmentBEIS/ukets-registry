@@ -41,7 +41,10 @@ import {
   clearSendInvitationGuard,
 } from '@send-invitation-wizard/send-invitation-wizard.guards';
 import { AUTO_CLAIM_BASE_PATH } from '@auto-claim-wizard/auto-claim-wizard-routing.module';
-import { initAccountDetailsResolver } from '@account-management/account/resolvers';
+import {
+  initAccountDetailsResolver,
+  initCandidateRAContactsResolver,
+} from '@account-management/account/resolvers';
 import { CHANGE_CONTACT_INVITATION_BASE_PATH } from '@change-contact-invitation-wizard/change-contact-invitation-wizard-routing.module';
 import { clearChangeContactInvitationGuard } from '@change-contact-invitation-wizard/guards';
 
@@ -62,23 +65,14 @@ const routes: Routes = [
     children: [
       {
         path: ':accountId/edit-confirm',
-        resolve: {
-          header: initAccountDetailsResolver,
-        },
         component: ConfirmAccountDetailsUpdateContainerComponent,
       },
       {
         path: ':accountId/cancel-update',
-        resolve: {
-          header: initAccountDetailsResolver,
-        },
         component: CancelAccountDetailsUpdateContainerComponent,
       },
       {
         path: ':accountId/updated',
-        resolve: {
-          header: initAccountDetailsResolver,
-        },
         component: AccountDetailsUpdatedContainerComponent,
       },
       {
@@ -111,14 +105,12 @@ const routes: Routes = [
         path: ':accountId/edit',
         resolve: {
           header: initAccountDetailsResolver,
+          raContacts: initCandidateRAContactsResolver,
         },
         component: EditAccountDetailsContainerComponent,
       },
       {
         path: ':accountId/edit-billing',
-        resolve: {
-          header: initAccountDetailsResolver,
-        },
         component: EditBillingDetailsContainerComponent,
       },
       {

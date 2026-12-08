@@ -8,6 +8,7 @@ import gov.uk.ets.registry.api.transaction.domain.type.AccountStatus;
 import gov.uk.ets.registry.api.transaction.domain.type.KyotoAccountType;
 import gov.uk.ets.registry.api.transaction.domain.type.RegistryAccountType;
 import gov.uk.ets.registry.api.transaction.domain.type.UnitType;
+import gov.uk.ets.registry.api.user.domain.User;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -261,6 +262,13 @@ public class Account implements Serializable {
 
     @OneToMany(mappedBy = "account", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AccountRepresentativeInvitation> representativeInvitations = new ArrayList<>();
+
+    /**
+     * Registry administrator contact.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ra_contact")
+    private User raContact;
 
     public void addAccountRepresentativeInvitation(AccountRepresentativeInvitation invitation) {
 

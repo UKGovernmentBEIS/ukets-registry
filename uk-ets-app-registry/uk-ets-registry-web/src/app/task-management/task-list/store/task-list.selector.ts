@@ -125,6 +125,7 @@ function isClaimableByAr(request: string): boolean {
     request !== RequestType.TRANSACTION_RULES_UPDATE_REQUEST &&
     request !== RequestType.USER_DETAILS_UPDATE_REQUEST &&
     request !== RequestType.PRINT_ENROLMENT_LETTER_REQUEST &&
+    request !== RequestType.SEND_REGISTRY_ACTIVATION_CODE &&
     request !== RequestType.ALLOCATION_TABLE_UPLOAD_REQUEST &&
     request !== RequestType.ALLOCATION_REQUEST &&
     request !== RequestType.USER_DEACTIVATION_REQUEST &&

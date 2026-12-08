@@ -1,18 +1,11 @@
 package gov.uk.ets.registry.api.task.printenrolmentletter.service;
 
-import static org.junit.Assert.assertTrue;
-
 import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.parser.PdfTextExtractor;
-import gov.uk.ets.registry.api.common.model.services.PersistenceService;
 import gov.uk.ets.registry.api.task.printenrolmentletter.PrintEnrolmentLetterTaskService;
 import gov.uk.ets.registry.api.task.repository.TaskRepository;
-import gov.uk.ets.registry.api.task.service.TaskEventService;
 import gov.uk.ets.registry.api.user.domain.User;
 import gov.uk.ets.registry.api.user.repository.UserRepository;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -26,21 +19,21 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import static org.junit.Assert.assertTrue;
+
 @RunWith(SpringRunner.class)
 @ContextConfiguration(classes = {PrintEnrolmentLetterConfig.class})
 public class PrintEnrolmentLetterTaskServiceTest {
-
-    @Mock
-    private PersistenceService persistenceService;
 
     @Mock
     private UserRepository userRepository;
 
     @Mock
     private TaskRepository taskRepository;
-
-    @Mock
-    private TaskEventService taskEventService;
 
     @Autowired
     public PrintEnrolmentLetterConfig config;
@@ -64,8 +57,7 @@ public class PrintEnrolmentLetterTaskServiceTest {
         MockitoAnnotations.initMocks(this);
         Mockito.when(userRepository.getOne(12345L)).thenReturn(taskUser);
         printEnrolmentLetterTaskService =
-            new PrintEnrolmentLetterTaskService(persistenceService, userRepository, config, taskRepository,
-                taskEventService);
+            new PrintEnrolmentLetterTaskService(userRepository, config, taskRepository);
     }
 
     @Bean

@@ -36,6 +36,11 @@ public enum RequestType {
     PRINT_ENROLMENT_LETTER_REQUEST(false, true),
 
     /**
+     * New send enrolment key request(introduced by UKETS-7490).
+     */
+    SEND_REGISTRY_ACTIVATION_CODE(false, true),
+
+    /**
      * The transaction request.
      */
     TRANSACTION_REQUEST(true, false),
@@ -159,7 +164,7 @@ public enum RequestType {
     /**
      * Request to deactivate a user from Registry.
      */
-    USER_DEACTIVATION_REQUEST,
+    USER_DEACTIVATION_REQUEST(false, true),
 
     /**
      * Request to close an account.
@@ -231,6 +236,7 @@ public enum RequestType {
                 ACCOUNT_CLOSURE_REQUEST,
                 ACCOUNT_OPENING_REQUEST,
                 PRINT_ENROLMENT_LETTER_REQUEST,
+                SEND_REGISTRY_ACTIVATION_CODE,
                 AUTHORIZED_REPRESENTATIVE_ADDITION_REQUEST,
                 AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
                 AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST,

@@ -24,6 +24,7 @@ public class UserMappedTasksRequestHandler implements SearchMetadataHandler {
             RequestType.LOST_PASSWORD_AND_TOKEN,
             RequestType.LOST_TOKEN,
             RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+            RequestType.SEND_REGISTRY_ACTIVATION_CODE,
             RequestType.REQUESTED_EMAIL_CHANGE,
             RequestType.USER_DEACTIVATION_REQUEST,
             RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,

@@ -1,6 +1,7 @@
 export * from './account-opening-task-details';
 export * from './complete-task';
 export * from './enrolment-letter-task-details';
+export * from './send-registry-activation-code-task-details';
 export * from './task-history-container';
 export * from './task-details';
 export * from './transaction-task-details';

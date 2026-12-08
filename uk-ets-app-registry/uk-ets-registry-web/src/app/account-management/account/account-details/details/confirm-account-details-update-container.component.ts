@@ -3,6 +3,7 @@ import { IUkOfficialCountry } from '@shared/countries/country.interface';
 import {
   Account,
   AccountDetails,
+  AccountRAContact,
   AccountType,
   AccountTypeMap,
 } from '@shared/model/account';
@@ -43,9 +44,11 @@ export class ConfirmAccountDetailsUpdateContainerComponent
   private accountDetails: AccountDetails;
   private updatedAccountDetails: AccountDetails;
 
-  // In case of OHA/AOHA, the account details contain only the account name
-  private currentValue: string;
-  private updatedValue: string;
+  private currentAccountName: string;
+  private updatedAccountName: string;
+
+  private currentRAContact: AccountRAContact;
+  private updatedRAContact: AccountRAContact;
 
   // In case of trading/person holding accounts, the account details contain also the billing address and the billing emails
   private currentAddress: any;
@@ -69,7 +72,8 @@ export class ConfirmAccountDetailsUpdateContainerComponent
       (t) => (
         (this.accountDetails = t?.accountDetails),
         (this.accountType = t?.accountType),
-        (this.currentValue = t?.accountDetails?.name),
+        (this.currentAccountName = t?.accountDetails?.name),
+        (this.currentRAContact = t?.accountDetails?.raContact),
         (this.currentAddress = t?.accountDetails?.address),
         (this.currentBillingContactDetails =
           t?.accountDetails?.billingContactDetails),
@@ -86,7 +90,8 @@ export class ConfirmAccountDetailsUpdateContainerComponent
     this.subscriptionUpdatedDetails = this.updatedDetails$.subscribe(
       (t) => (
         (this.updatedAccountDetails = t),
-        (this.updatedValue = t?.name),
+        (this.updatedAccountName = t?.name),
+        (this.updatedRAContact = t?.raContact),
         (this.updatedAddress = t?.address),
         (this.updatedBillingContactDetails = t?.billingContactDetails),
         (this.updatedSalesContactDetails = t?.salesContactDetails)
@@ -115,7 +120,8 @@ export class ConfirmAccountDetailsUpdateContainerComponent
   submitChanges() {
     const isOHAChanged =
       this.accountType === AccountType.OPERATOR_HOLDING_ACCOUNT &&
-      (this.currentValue !== this.updatedValue ||
+      (this.currentAccountName !== this.updatedAccountName ||
+        this.currentRAContact?.urid !== this.updatedRAContact?.urid ||
         this.salesDetailsChanged(
           this.currentSalesContactDetails,
           this.updatedSalesContactDetails
@@ -123,7 +129,8 @@ export class ConfirmAccountDetailsUpdateContainerComponent
 
     const isAOHAChanged =
       this.accountType === AccountType.AIRCRAFT_OPERATOR_HOLDING_ACCOUNT &&
-      (this.currentValue !== this.updatedValue ||
+      (this.currentAccountName !== this.updatedAccountName ||
+        this.currentRAContact?.urid !== this.updatedRAContact?.urid ||
         this.salesDetailsChanged(
           this.currentSalesContactDetails,
           this.updatedSalesContactDetails
@@ -131,20 +138,12 @@ export class ConfirmAccountDetailsUpdateContainerComponent
 
     const isTradingChanged =
       this.accountType === AccountType.TRADING_ACCOUNT &&
-      (this.currentValue !== this.updatedValue ||
+      (this.currentAccountName !== this.updatedAccountName ||
+        this.currentRAContact?.urid !== this.updatedRAContact?.urid ||
         this.salesDetailsChanged(
           this.currentSalesContactDetails,
           this.updatedSalesContactDetails
         ) ||
-        this.billingDetailsChanged(
-          this.currentBillingContactDetails,
-          this.updatedBillingContactDetails
-        ) ||
-        this.addressChanged(this.currentAddress, this.updatedAddress));
-
-    const isKPChanged =
-      this.accountType === AccountType.PERSON_HOLDING_ACCOUNT &&
-      (this.currentValue !== this.updatedValue ||
         this.billingDetailsChanged(
           this.currentBillingContactDetails,
           this.updatedBillingContactDetails
@@ -160,13 +159,7 @@ export class ConfirmAccountDetailsUpdateContainerComponent
         JSON.stringify(this.updatedAccountDetails);
 
     if (
-      !(
-        isOHAChanged ||
-        isAOHAChanged ||
-        isTradingChanged ||
-        isKPChanged ||
-        isOtherChanged
-      )
+      !(isOHAChanged || isAOHAChanged || isTradingChanged || isOtherChanged)
     ) {
       const summary: ErrorSummary = {
         errors: [
@@ -227,26 +220,25 @@ export class ConfirmAccountDetailsUpdateContainerComponent
     _initial: AccountDetails['salesContactDetails'],
     changed: AccountDetails['salesContactDetails']
   ): boolean {
-    const initial = { ..._initial };
+    const normalize = (sales?: AccountDetails['salesContactDetails']) => ({
+      phoneNumberCountryCode: sales?.phoneNumberCountryCode || null,
+      phoneNumber: sales?.phoneNumber || null,
+      emailAddress: sales?.emailAddress?.emailAddress || null,
+      uka1To99: !!sales?.uka1To99,
+      uka100To999: !!sales?.uka100To999,
+      uka1000Plus: !!sales?.uka1000Plus,
+    });
 
-    if (!initial.emailAddress?.emailAddress) {
-      initial.emailAddress = null;
-    }
-    if (!initial.phoneNumber) {
-      initial.phoneNumber = null;
-    }
-    if (!initial.phoneNumberCountryCode) {
-      initial.phoneNumberCountryCode = null;
-    }
+    const initial = normalize(_initial);
+    const current = normalize(changed);
 
     return (
-      initial.phoneNumberCountryCode !== changed?.phoneNumberCountryCode ||
-      initial.phoneNumber !== changed?.phoneNumber ||
-      initial.emailAddress?.emailAddress !==
-        changed?.emailAddress?.emailAddress ||
-      !!initial.uka1To99 !== changed?.uka1To99 ||
-      !!initial.uka100To999 !== changed?.uka100To999 ||
-      !!initial.uka1000Plus !== changed?.uka1000Plus
+      initial.phoneNumberCountryCode !== current.phoneNumberCountryCode ||
+      initial.phoneNumber !== current.phoneNumber ||
+      initial.emailAddress !== current.emailAddress ||
+      initial.uka1To99 !== current.uka1To99 ||
+      initial.uka100To999 !== current.uka100To999 ||
+      initial.uka1000Plus !== current.uka1000Plus
     );
   }
 

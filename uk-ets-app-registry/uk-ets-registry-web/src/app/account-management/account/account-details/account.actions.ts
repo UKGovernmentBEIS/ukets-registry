@@ -1,6 +1,10 @@
 import { createAction, props } from '@ngrx/store';
 import { Account } from '@shared/model/account/account';
-import { AccountDetails, AccountHoldingsResult } from '@shared/model/account';
+import {
+  AccountDetails,
+  AccountHoldingsResult,
+  AccountRAContact,
+} from '@shared/model/account';
 import { DomainEvent } from '@shared/model/event';
 import { AccountAllocation } from '@shared/model/account/account-allocation';
 import { FileDetails } from '@shared/model/file/file-details.model';
@@ -113,6 +117,17 @@ export const navigateToUpdateAccountAllocationWizard = createAction(
 export const prepareAccountAllocation = createAction(
   '[Account Allocation Component On Init] Prepare Allocation',
   props<{ accountId: string }>()
+);
+
+export const loadCandidateRAContacts = createAction(
+  '[Account Details Edit] Load candidate RA contacts'
+);
+
+export const loadCandidateRAContactsSuccess = createAction(
+  '[Account Details Edit] Load candidate RA contacts success',
+  props<{
+    candidateRAContacts: Array<AccountRAContact>;
+  }>()
 );
 
 export const updateAccountDetails = createAction(

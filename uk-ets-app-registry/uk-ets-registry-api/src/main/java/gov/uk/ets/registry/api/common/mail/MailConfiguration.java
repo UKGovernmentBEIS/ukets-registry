@@ -19,4 +19,6 @@ public class MailConfiguration {
     private String htmlTemplatesFolder;
     @Value("${mail.text.templates.folder}")
     private String textTemplatesFolder;
+    @Value("${application.url}")
+    private String applicationUrl;
 }

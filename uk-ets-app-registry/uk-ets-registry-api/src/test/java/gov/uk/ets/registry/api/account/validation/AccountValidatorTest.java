@@ -24,6 +24,7 @@ import gov.uk.ets.registry.api.common.view.DateDTO;
 import gov.uk.ets.registry.api.common.view.EmailAddressDTO;
 import gov.uk.ets.registry.api.common.view.PhoneNumberDTO;
 import gov.uk.ets.registry.api.transaction.domain.data.TrustedAccountListRulesDTO;
+import gov.uk.ets.registry.api.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,9 @@ public class AccountValidatorTest {
 
     @Mock
     private AccountService accountService;
+
+    @Mock
+    private UserService userService;
     
     static final Map<String, Integer> minNumOfARsForAccountOpeningPerType = Map.of(
     		"OPERATOR_HOLDING_ACCOUNT", 0, "AIRCRAFT_OPERATOR_HOLDING_ACCOUNT", 0, "TRADING_ACCOUNT", 2,"PERSON_HOLDING_ACCOUNT",2
@@ -56,7 +60,7 @@ public class AccountValidatorTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
-        validator = new AccountValidator(2, 8, minNumOfARsForAccountOpeningPerType, maxNumOfARsForAccountOpeningPerType, accountService);
+        validator = new AccountValidator(2, 8, minNumOfARsForAccountOpeningPerType, maxNumOfARsForAccountOpeningPerType, accountService, userService);
     }
 
     @Test

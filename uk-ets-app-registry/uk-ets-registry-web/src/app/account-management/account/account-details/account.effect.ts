@@ -28,10 +28,9 @@ import {
   mergeMap,
   switchMap,
   tap,
-  withLatestFrom,
 } from 'rxjs/operators';
 import { AccountApiService } from '@account-management/service/account-api.service';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorDetail, ErrorSummary } from '@shared/error-summary';
 import { canGoBack, errors, navigateTo } from '@shared/shared.action';
@@ -337,7 +336,7 @@ export class AccountEffect {
   fetchAccountComplianceHistoryAndComments$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(EmissionsSurrendersActions.fetchComplianceHistoryAndComments),
-      withLatestFrom(this.store.pipe(select(isAdmin))),
+      concatLatestFrom(() => this.store.select(isAdmin)),
       filter(([action, isAdmin]) => !!action.compliantEntityId && isAdmin),
       switchMap(([action, isAdmin]) => {
         return this.complianceService
@@ -501,7 +500,7 @@ export class AccountEffect {
     () =>
       this.actions$.pipe(
         ofType(cancelUpdateAccountDetails),
-        withLatestFrom(this.store.pipe(select(selectAccount))),
+        concatLatestFrom(() => this.store.select(selectAccount)),
         tap(([action, account]) =>
           this.router.navigate(
             [`/account/${account.identifier}/cancel-update`],
@@ -516,6 +515,21 @@ export class AccountEffect {
       ),
     { dispatch: false }
   );
+
+  loadCandidateRAContacts$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AccountDetailsActions.loadCandidateRAContacts),
+      exhaustMap(() => {
+        return this.accountService.getCandidateRAContacts().pipe(
+          map((candidateRAContacts) =>
+            AccountDetailsActions.loadCandidateRAContactsSuccess({
+              candidateRAContacts,
+            })
+          )
+        );
+      })
+    );
+  });
 
   submitAccountDetailsUpdate$ = createEffect(() => {
     return this.actions$.pipe(
@@ -613,7 +627,7 @@ export class AccountEffect {
     () =>
       this.actions$.pipe(
         ofType(submitAccountDetailsUpdateSuccess),
-        withLatestFrom(this.store.pipe(select(selectAccount))),
+        concatLatestFrom(() => this.store.select(selectAccount)),
         tap(([, account]) =>
           this.router.navigate([`/account/${account.identifier}/updated`], {
             skipLocationChange: true,

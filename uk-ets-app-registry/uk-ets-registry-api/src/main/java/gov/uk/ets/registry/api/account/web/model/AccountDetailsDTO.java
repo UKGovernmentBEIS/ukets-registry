@@ -5,6 +5,8 @@ import gov.uk.ets.registry.api.common.view.AddressDTO;
 import gov.uk.ets.registry.api.transaction.domain.type.AccountStatus;
 import java.io.Serializable;
 import java.util.Date;
+
+import gov.uk.ets.registry.api.user.UserDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -141,4 +143,7 @@ public class AccountDetailsDTO implements Serializable {
     private String excludedFromBillingRemarks;
 
     private boolean accountDetailsSameBillingAddress;
+
+    @Valid
+    private UserDTO raContact;
 }

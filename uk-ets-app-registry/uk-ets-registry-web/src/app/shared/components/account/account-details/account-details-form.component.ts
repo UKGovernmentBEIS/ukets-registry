@@ -25,7 +25,11 @@ import {
   AccountHolder,
   AccountHolderType,
 } from '@shared/model/account/account-holder';
-import { AccountType, AccountTypeMap } from '@shared/model/account';
+import {
+  AccountRAContact,
+  AccountType,
+  AccountTypeMap,
+} from '@shared/model/account';
 import { PhoneInfo } from '@shared/form-controls';
 import { CountryCodeModel } from '@shared/countries/country-code.model';
 import { FormRadioGroupInfo } from '@shared/form-controls/uk-radio-input/uk-radio.model';
@@ -54,10 +58,12 @@ export class AccountDetailsFormComponent
   @Input() isAdmin: boolean;
   @Input() isSeniorAdmin: boolean;
   @Input() showSalesContact: boolean;
+  @Input() candidateRAContacts: AccountRAContact[];
   @Output() readonly accountDetailsOutput = new EventEmitter<AccountDetails>();
   AccountTypeMap = AccountTypeMap;
   _salesPhoneInfo: PhoneInfo;
   _countryOptions: Option[];
+  _candidateRAContactsOptions: Option[];
 
   @Output()
   readonly copyAccountHolderAddressAccountDetails = new EventEmitter<boolean>();
@@ -93,6 +99,13 @@ export class AccountDetailsFormComponent
     { label: '100-999 UKAs', value: 'uka100To999' },
     { label: '1000+ UKAs', value: 'uka1000Plus' },
   ];
+
+  private readonly raContactAccountTypes = new Set([
+    'OPERATOR_HOLDING_ACCOUNT',
+    'AIRCRAFT_OPERATOR_HOLDING_ACCOUNT',
+    'MARITIME_OPERATOR_HOLDING_ACCOUNT',
+    'TRADING_ACCOUNT',
+  ]);
 
   private readonly salesContactDetailsTemplate = viewChild.required(
     'salesContactDetailsTemplate',
@@ -139,10 +152,14 @@ export class AccountDetailsFormComponent
   private get ukasControl() {
     return this.formGroup.get('ukas') as FormControl<Ukas[]>;
   }
+  private get raContactUridControl() {
+    return this.formGroup.get('raContactUrid') as FormControl<string>;
+  }
 
   protected getFormModel(): any {
     return {
       name: ['', Validators.required],
+      raContactUrid: [],
       sellingAllowances: [
         this.accountDetails ? this.accountDetails.sellingAllowances : null,
         {
@@ -205,6 +222,18 @@ export class AccountDetailsFormComponent
 
   ngOnInit() {
     super.ngOnInit();
+
+    this._candidateRAContactsOptions = [
+      {
+        label: '',
+        value: null,
+      },
+      ...(this.candidateRAContacts?.map((contact) => ({
+        label: `${contact.firstName} ${contact.lastName}`,
+        value: contact.urid,
+      })) ?? []),
+    ];
+
     //Init value
     if (this.sellingAllowancesControl.value) {
       this.emailAddressControl.enable();
@@ -242,6 +271,10 @@ export class AccountDetailsFormComponent
   }
 
   ngAfterViewInit(): void {
+    this.raContactUridControl.patchValue(
+      this._accountDetails?.raContact?.urid ?? null
+    );
+
     const emailAddress =
       this._accountDetails?.salesContactDetails?.emailAddress?.emailAddress ??
       '';
@@ -281,6 +314,14 @@ export class AccountDetailsFormComponent
     return 'This will be used to help you identify the account';
   }
 
+  showRAContactOptions(): boolean {
+    return (
+      this.isAdmin &&
+      this.updateMode &&
+      this.raContactAccountTypes.has(this.accountType)
+    );
+  }
+
   showSalesContactDetailsError(): boolean {
     return (
       this.formGroup.touched &&
@@ -310,6 +351,13 @@ export class AccountDetailsFormComponent
       outputModel.openingDate = this._accountDetails.openingDate;
     }
     outputModel.name = this.formGroup.get('name').value;
+
+    const selectedContact =
+      this.candidateRAContacts?.find(
+        (o) => o.urid === this.formGroup.get('raContactUrid')?.value
+      ) ?? null;
+
+    outputModel.raContact = selectedContact;
     outputModel.sellingAllowances = this.sellingAllowancesControl.value;
 
     if (this.showSalesContact && outputModel.sellingAllowances) {

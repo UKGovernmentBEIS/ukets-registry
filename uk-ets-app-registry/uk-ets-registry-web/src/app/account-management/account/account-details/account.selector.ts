@@ -10,6 +10,7 @@ import {
 import { empty } from '@shared/shared.util';
 import { selectState } from '@registry-web/auth/auth.selector';
 import { MenuItemEnum } from './model';
+import { Option } from '@shared/form-controls/uk-select-input/uk-select.model';
 
 const selectAccountState =
   createFeatureSelector<AccountState>(accountFeatureKey);
@@ -70,6 +71,17 @@ export const selectSideMenuItems = createSelector(
     }
   }
 );
+
+export const selectCandidateRAContacts = createSelector(
+  selectAccountState,
+  (state) => state.candidateRAContacts
+);
+
+export const selectCandidateRAContactsLoaded = createSelector(
+  selectAccountState,
+  (state) => state.candidateRAContactsLoaded
+);
+
 export const areAccountDetailsLoaded = createSelector(
   selectAccountState,
   (state) => state.accountDetailsLoaded

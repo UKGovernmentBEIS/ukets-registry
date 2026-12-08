@@ -333,6 +333,8 @@ public class Task implements Serializable {
                 return "Delete trusted account task" + appendText;
             case PRINT_ENROLMENT_LETTER_REQUEST:
                 return "Print enrolment letter task" + appendText;
+            case SEND_REGISTRY_ACTIVATION_CODE:
+                return "Send registry activation code" + appendText;
             case ALLOCATION_TABLE_UPLOAD_REQUEST:
                 return "Allocation table upload task" + appendText;
             case ALLOCATION_REQUEST:

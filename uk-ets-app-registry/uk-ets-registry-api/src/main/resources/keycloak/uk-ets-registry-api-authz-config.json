@@ -298,6 +298,19 @@
       ]
     },
     {
+      "name": "Account RA Contacts",
+      "ownerManagedAccess": false,
+      "attributes": {},
+      "uris": [
+        "/api-registry/accounts.get.candidate.ra.contacts"
+      ],
+      "scopes": [
+        {
+          "name": "urn:uk-ets-registry-api:actionForSeniorAndJuniorAdmin"
+        }
+      ]
+    },    
+    {
       "name": "Account Closure",
       "ownerManagedAccess": false,
       "attributes": {},

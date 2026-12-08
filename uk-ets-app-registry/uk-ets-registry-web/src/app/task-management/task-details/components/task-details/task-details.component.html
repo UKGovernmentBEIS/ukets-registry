@@ -136,6 +136,10 @@
         [taskDetails]="taskDetails"
         (downloadFile)="downloadFile()"
       ></app-enrolment-letter-task-details>
+      <app-send-registry-activation-code-task-details
+        *ngSwitchCase="requestTypes.SEND_REGISTRY_ACTIVATION_CODE"
+        [taskDetails]="taskDetails"
+      ></app-send-registry-activation-code-task-details>
       <app-transaction-task-details
         *ngSwitchCase="requestTypes.TRANSACTION_REQUEST"
         [transactionTaskDetails]="taskDetails"

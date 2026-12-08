@@ -21,6 +21,7 @@ import {
   AccountContactSendInvitationDTO,
   AccountDetails,
   AccountHoldingsResult,
+  AccountRAContact,
   OperatorType,
   TALSearchCriteria,
   TrustedAccount,
@@ -71,6 +72,12 @@ export class AccountApiService {
       criteria,
       http: this.http,
     });
+  }
+
+  public getCandidateRAContacts(): Observable<AccountRAContact[]> {
+    return this.http.get<AccountRAContact[]>(
+      `${this.ukEtsRegistryApiBaseUrl}/accounts.get.candidate.ra.contacts`
+    );
   }
 
   public updateDetails(

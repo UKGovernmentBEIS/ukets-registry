@@ -59,4 +59,17 @@ export class AccountDetails {
   excludedFromBilling?: boolean;
   excludedFromBillingRemarks?: string;
   accountDetailsSameBillingAddress?: boolean;
+  raContact?: {
+    urid: string;
+    firstName: string;
+    lastName: string;
+    alsoKnownAs: string;
+  };
+}
+
+export interface AccountRAContact {
+  urid: string;
+  firstName: string;
+  lastName: string;
+  alsoKnownAs: string;
 }

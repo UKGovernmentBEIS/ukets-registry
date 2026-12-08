@@ -24,7 +24,7 @@ import gov.uk.ets.registry.api.file.upload.requesteddocs.repository.UserFileRepo
 import gov.uk.ets.registry.api.task.domain.Task;
 import gov.uk.ets.registry.api.task.domain.types.EventType;
 import gov.uk.ets.registry.api.task.domain.types.RequestType;
-import gov.uk.ets.registry.api.task.printenrolmentletter.PrintEnrolmentLetterTaskService;
+import gov.uk.ets.registry.api.task.printenrolmentletter.SendRegistryActivationCodeTaskService;
 import gov.uk.ets.registry.api.task.repository.TaskRepository;
 import gov.uk.ets.registry.api.task.service.TaskEventService;
 import gov.uk.ets.registry.api.task.web.model.TaskDetailsDTO;
@@ -117,7 +117,7 @@ public class UserServiceTest {
     private UserFileRepository userFileRepository;
 
     @Mock
-    private PrintEnrolmentLetterTaskService printEnrolmentLetterTaskService;
+    private SendRegistryActivationCodeTaskService sendRegistryActivationCodeTaskService;
     
     @Mock
     private ARUpdateActionRepository arUpdateActionRepository;
@@ -147,7 +147,7 @@ public class UserServiceTest {
             new UserService(ENROLMENT_KEY_EXPIRATION_DAYS, userRepository, userConversionService, authorizationService,
                 userAdministrationService,
                 userGeneratorService, userWorkContactRepository, eventService, persistenceService, 
-                uploadedFilesRepository, userFileRepository, printEnrolmentLetterTaskService, taskRepository, 
+                uploadedFilesRepository, userFileRepository, sendRegistryActivationCodeTaskService, taskRepository,
                 taskEventService, serviceAccountAuthorizationService, reportRequestAddRemoveRoleService, arUpdateActionRepository,
                 mapper);
 
@@ -159,7 +159,7 @@ public class UserServiceTest {
 //        given(authorizationService.getToken()).willReturn(accessToken);
         given(authorizationService.getClaim(OAuth2ClaimNames.SUBJECT)).willReturn("");        
         Task task = new Task();
-        given(printEnrolmentLetterTaskService.create(user, user, null)).willReturn(task);
+        given(sendRegistryActivationCodeTaskService.create(user, user, null)).willReturn(task);
     }
 
     @Test
@@ -952,7 +952,8 @@ public class UserServiceTest {
 				RequestType.AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
 				RequestType.AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST, 
 				RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,
-                RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+                RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+                RequestType.SEND_REGISTRY_ACTIVATION_CODE);
 		
 		Mockito.when(taskRepository.findPendingTasksByTypesAndUser(blockingTaskTypes, user.getUrid()))
 				.thenReturn(Collections.singletonList(new Task()));
@@ -979,7 +980,8 @@ public class UserServiceTest {
 				RequestType.AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
 				RequestType.AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST, 
 				RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,
-                RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+                RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+                RequestType.SEND_REGISTRY_ACTIVATION_CODE);
 		
 		Mockito.when(taskRepository.findPendingTasksByTypesAndUser(blockingTaskTypes, user.getUrid()))
 				.thenReturn(Collections.emptyList());
@@ -1011,7 +1013,8 @@ public class UserServiceTest {
 				RequestType.AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
 				RequestType.AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST, 
 				RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,
-                RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+                RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+                RequestType.SEND_REGISTRY_ACTIVATION_CODE);
 		
 		Mockito.when(taskRepository.findPendingTasksByTypesAndUser(blockingTaskTypes, user.getUrid()))
 				.thenReturn(Collections.emptyList());
@@ -1048,7 +1051,8 @@ public class UserServiceTest {
 				RequestType.AUTHORIZED_REPRESENTATIVE_REMOVAL_REQUEST,
 				RequestType.AUTHORIZED_REPRESENTATIVE_REPLACEMENT_REQUEST, 
 				RequestType.AR_REQUESTED_DOCUMENT_UPLOAD,
-                RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+                RequestType.PRINT_ENROLMENT_LETTER_REQUEST,
+                RequestType.SEND_REGISTRY_ACTIVATION_CODE);
 		
 		Mockito.when(taskRepository.findPendingTasksByTypesAndUser(blockingTaskTypes, user.getUrid()))
 				.thenReturn(Collections.emptyList());

@@ -35,6 +35,14 @@
             [hint]="getAccountNameHintText()"
           />
         </div>
+        @if (showRAContactOptions()) {
+          <app-form-control-select
+            controlName="raContactUrid"
+            [options]="_candidateRAContactsOptions"
+            [label]="'RA contact(optional)'"
+            placeHolder="Select from list"
+          ></app-form-control-select>
+        }
         @if (showSalesContact) {
           <fieldset class="govuk-fieldset" role="group">
             <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">

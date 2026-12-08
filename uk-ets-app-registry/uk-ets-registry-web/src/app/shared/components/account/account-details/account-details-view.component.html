@@ -24,6 +24,14 @@
       {{ accountDetails.name }}
     </dd>
   </div>
+  @if (isAdmin) {
+    <div class="govuk-summary-list__row">
+      <dt class="govuk-summary-list__key">RA Contact</dt>
+      <dd class="govuk-summary-list__value">
+        {{ accountDetails.raContact ? accountDetails.raContact.firstName + ' ' + accountDetails.raContact.lastName : 'Not selected' }}
+      </dd>
+    </div>
+  }
   <div class="govuk-summary-list__row">
     <dt class="govuk-summary-list__key">Public account ID</dt>
     <dd class="govuk-summary-list__value">

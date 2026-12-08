@@ -147,4 +147,20 @@ public class NotificationProperties {
     @NestedConfigurationProperty
     @Valid
     private AccountWithholdUpdateNotificationProperties withholdUpdate;
+
+    @NestedConfigurationProperty
+    @Valid
+    private BankHolidaysAddedNotificationProperties bankHolidaysAdded;
+
+    @NestedConfigurationProperty
+    @Valid
+    private BankHolidaysUpdateFailedNotificationProperties bankHolidaysUpdateFailed;
+
+    @NestedConfigurationProperty
+    @Valid
+    private BankHolidaysNeedReviewNotificationProperties bankHolidaysNeedReview;
+    
+    @NestedConfigurationProperty
+    @Valid
+    private SendRegistryActivationCodeCompletedNotificationProperties sendRegistryActivationCodeCompleted;
 }

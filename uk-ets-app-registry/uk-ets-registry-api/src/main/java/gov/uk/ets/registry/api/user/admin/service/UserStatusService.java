@@ -4,7 +4,7 @@ import gov.uk.ets.registry.api.authz.AuthorizationService;
 import gov.uk.ets.registry.api.event.service.EventService;
 import gov.uk.ets.registry.api.task.domain.Task;
 import gov.uk.ets.registry.api.task.domain.types.EventType;
-import gov.uk.ets.registry.api.task.printenrolmentletter.PrintEnrolmentLetterTaskService;
+import gov.uk.ets.registry.api.task.printenrolmentletter.SendRegistryActivationCodeTaskService;
 import gov.uk.ets.registry.api.user.KeycloakUser;
 import gov.uk.ets.registry.api.user.UserActionError;
 import gov.uk.ets.registry.api.user.UserActionException;
@@ -22,13 +22,14 @@ import gov.uk.ets.registry.api.user.repository.UserRepository;
 import gov.uk.ets.registry.api.user.service.UserService;
 import gov.uk.ets.registry.usernotifications.EmitsGroupNotifications;
 import gov.uk.ets.registry.usernotifications.GroupNotificationType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Implementation for User state service.
@@ -43,7 +44,7 @@ public class UserStatusService {
     private final UserRepository userRepository;
     private final EventService eventService;
     private final UserAdministrationService userAdministrationService;
-    private final PrintEnrolmentLetterTaskService printEnrolmentLetterTaskService;
+    private final SendRegistryActivationCodeTaskService sendRegistryActivationCodeTaskService;
     /**
      * Service for users.
      */
@@ -154,7 +155,7 @@ public class UserStatusService {
         if (UserStatus.VALIDATED.equals(patch.getUserStatus()) && UserStatus.REGISTERED.equals(user.getState())) {
             user = userService.validateUser(user);
             Task printEnrolmentLetterTask =
-                printEnrolmentLetterTaskService.create(user, currentUser, null);
+                sendRegistryActivationCodeTaskService.create(user, currentUser, null);
             requestId = printEnrolmentLetterTask.getRequestId();
 
             eventService

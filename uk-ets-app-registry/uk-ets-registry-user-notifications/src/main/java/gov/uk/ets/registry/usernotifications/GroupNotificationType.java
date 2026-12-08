@@ -168,4 +168,12 @@ public enum GroupNotificationType {
 
     SEND_INVITATION_TO_CONTACTS,
     ACCOUNT_WITHHOLD_UPDATE,
+    /**
+     * Bank Holidays related notification types.
+     */
+    E1_NEW_BANK_HOLIDAYS_ADDED,
+    E2_BANK_HOLIDAYS_UPDATE_FAILED,
+    E4_BANK_HOLIDAYS_NEED_REVIEW,
+
+    SEND_REGISTRY_ACTIVATION_CODE_COMPLETED
 }

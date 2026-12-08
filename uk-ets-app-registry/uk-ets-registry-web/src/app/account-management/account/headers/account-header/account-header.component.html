@@ -142,6 +142,19 @@
               {{ accountDetailsName }}
             </dd>
           </div>
+          <div
+            class="govuk-summary-list__row"
+            *ngIf="
+              'urn:uk-ets-registry-api:actionForAnyAdmin' | protect | async
+            "
+          >
+            <dd class="govuk-summary-list__key sub-header-list__key">
+              RA Contact:
+            </dd>
+            <dd class="govuk-summary-list__value sub-header-list__value">
+              {{ accountRAContactName }}
+            </dd>
+          </div>
         </dl>
       </div>
     </div>

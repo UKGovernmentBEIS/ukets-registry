@@ -23,7 +23,7 @@ import gov.uk.ets.registry.api.file.upload.repository.UploadedFilesRepository;
 import gov.uk.ets.registry.api.file.upload.requesteddocs.repository.UserFileRepository;
 import gov.uk.ets.registry.api.task.domain.Task;
 import gov.uk.ets.registry.api.task.domain.types.EventType;
-import gov.uk.ets.registry.api.task.printenrolmentletter.PrintEnrolmentLetterTaskService;
+import gov.uk.ets.registry.api.task.printenrolmentletter.SendRegistryActivationCodeTaskService;
 import gov.uk.ets.registry.api.task.repository.TaskRepository;
 import gov.uk.ets.registry.api.task.service.TaskEventService;
 import gov.uk.ets.registry.api.user.UserActionError;
@@ -72,7 +72,7 @@ class UserStatusServiceTest {
     private UserAdministrationService userAdministrationService;
 
     @Mock
-    private PrintEnrolmentLetterTaskService printEnrolmentLetterTaskService;
+    private SendRegistryActivationCodeTaskService sendRegistryActivationCodeTaskService;
 
     @Mock
     private UserConversionService userConversionService;
@@ -128,10 +128,10 @@ class UserStatusServiceTest {
                 new UserService(ENROLMENT_KEY_EXPIRATION_DAYS, userRepository, userConversionService, 
                         authorizationService, userAdministrationService, new UserGeneratorService(), 
                         userWorkContactRepository, eventService, persistenceService, uploadedFilesRepository,
-                        userFileRepository, printEnrolmentLetterTaskService, taskRepository, taskEventService,
+                        userFileRepository, sendRegistryActivationCodeTaskService, taskRepository, taskEventService,
                         serviceAccountAuthorizationService, reportRequestAddRemoveRoleService, arUpdateActionRepository, mapper);
         userStatusService = new UserStatusService(userRepository, eventService, userAdministrationService,
-                printEnrolmentLetterTaskService, userService, authorizationService);
+                sendRegistryActivationCodeTaskService, userService, authorizationService);
     }
 
     @Test
@@ -232,7 +232,7 @@ class UserStatusServiceTest {
         task.setRequestId(789L);
         // Mock userRepository
         when(userRepository.findByUrid(user.getUrid())).thenReturn(user);
-        when(printEnrolmentLetterTaskService.create(user, admin, null)).thenReturn(task);
+        when(sendRegistryActivationCodeTaskService.create(user, admin, null)).thenReturn(task);
         UserStatusChangeDTO patch = new UserStatusChangeDTO();
         patch.setUrid(user.getUrid());
         patch.setUserStatus(newStatus);
@@ -263,7 +263,7 @@ class UserStatusServiceTest {
         task.setRequestId(789L);
         // Mock userRepository
         when(userRepository.findByUrid(user.getUrid())).thenReturn(user);
-        when(printEnrolmentLetterTaskService.create(user, admin, null)).thenReturn(task);
+        when(sendRegistryActivationCodeTaskService.create(user, admin, null)).thenReturn(task);
         UserStatusChangeDTO patch = new UserStatusChangeDTO();
         patch.setUrid(user.getUrid());
         patch.setUserStatus(newStatus);

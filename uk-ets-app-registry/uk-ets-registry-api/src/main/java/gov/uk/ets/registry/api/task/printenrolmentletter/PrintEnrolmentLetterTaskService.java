@@ -1,20 +1,30 @@
 package gov.uk.ets.registry.api.task.printenrolmentletter;
 
-import com.lowagie.text.*;
+import com.lowagie.text.Cell;
+import com.lowagie.text.Chunk;
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.Element;
+import com.lowagie.text.Font;
+import com.lowagie.text.Image;
+import com.lowagie.text.List;
+import com.lowagie.text.ListItem;
+import com.lowagie.text.PageSize;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Phrase;
+import com.lowagie.text.Rectangle;
+import com.lowagie.text.Table;
 import com.lowagie.text.alignment.HorizontalAlignment;
 import com.lowagie.text.pdf.PdfWriter;
 import gov.uk.ets.registry.api.authz.ruleengine.Protected;
 import gov.uk.ets.registry.api.authz.ruleengine.features.task.rules.assign.OnlySeniorOrJuniorRegistryAdminCanBeAssignedTaskRule;
 import gov.uk.ets.registry.api.authz.ruleengine.features.task.rules.claim.OnlySeniorOrJuniorCanClaimTaskRule;
 import gov.uk.ets.registry.api.authz.ruleengine.features.task.rules.complete.OnlyRegistryAdminCanCompleteTaskRule;
-import gov.uk.ets.registry.api.common.model.services.PersistenceService;
 import gov.uk.ets.registry.api.file.upload.domain.UploadedFile;
 import gov.uk.ets.registry.api.task.domain.Task;
-import gov.uk.ets.registry.api.task.domain.types.RequestStateEnum;
 import gov.uk.ets.registry.api.task.domain.types.RequestType;
 import gov.uk.ets.registry.api.task.printenrolmentletter.service.PrintEnrolmentLetterConfig;
 import gov.uk.ets.registry.api.task.repository.TaskRepository;
-import gov.uk.ets.registry.api.task.service.TaskEventService;
 import gov.uk.ets.registry.api.task.service.TaskTypeService;
 import gov.uk.ets.registry.api.task.web.model.TaskCompleteResponse;
 import gov.uk.ets.registry.api.task.web.model.TaskDetailsDTO;
@@ -22,11 +32,6 @@ import gov.uk.ets.registry.api.task.web.model.TaskFileDownloadInfoDTO;
 import gov.uk.ets.registry.api.transaction.domain.type.TaskOutcome;
 import gov.uk.ets.registry.api.user.domain.User;
 import gov.uk.ets.registry.api.user.repository.UserRepository;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -34,6 +39,12 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Set;
 
 /**
  * Service for printing enrollment key task.
@@ -43,11 +54,9 @@ import org.springframework.transaction.annotation.Transactional;
 @AllArgsConstructor
 public class PrintEnrolmentLetterTaskService implements TaskTypeService<TaskDetailsDTO> {
 
-    private final PersistenceService persistenceService;
     private final UserRepository userRepository;
     private final PrintEnrolmentLetterConfig config;
     private final TaskRepository taskRepository;
-    private final TaskEventService taskEventService;
 
     @Override
     public Set<RequestType> appliesFor() {
@@ -93,27 +102,27 @@ public class PrintEnrolmentLetterTaskService implements TaskTypeService<TaskDeta
 
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Transactional
-    public Task create(User user, User initiator,Task parent) {
-        Task task = new Task();
-        Date initiationDate = new Date();
-        task.setRequestId(persistenceService.getNextBusinessIdentifier(Task.class));
-        task.setType(RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
-        task.setInitiatedBy(initiator);
-        task.setInitiatedDate(initiationDate);
-        task.setUser(user);
-        task.setStatus(RequestStateEnum.SUBMITTED_NOT_YET_APPROVED);
-        task.setFile(generate(user.getId(), task.getInitiatedDate()));
-        task.setParentTask(parent);
-
-        persistenceService.save(task);
-        taskEventService.createAndPublishTaskAndAccountRequestEvent(task, initiator.getUrid());
-
-        return task;
-    }
+//    /**
+//     * {@inheritDoc}
+//     */
+//    @Transactional
+//    public Task create(User user, User initiator,Task parent) {
+//        Task task = new Task();
+//        Date initiationDate = new Date();
+//        task.setRequestId(persistenceService.getNextBusinessIdentifier(Task.class));
+//        task.setType(RequestType.PRINT_ENROLMENT_LETTER_REQUEST);
+//        task.setInitiatedBy(initiator);
+//        task.setInitiatedDate(initiationDate);
+//        task.setUser(user);
+//        task.setStatus(RequestStateEnum.SUBMITTED_NOT_YET_APPROVED);
+//        task.setFile(generate(user.getId(), task.getInitiatedDate()));
+//        task.setParentTask(parent);
+//
+//        persistenceService.save(task);
+//        taskEventService.createAndPublishTaskAndAccountRequestEvent(task, initiator.getUrid());
+//
+//        return task;
+//    }
 
     public byte[] generate(Long userId, Date creationDate) {
         User user = userRepository.getOne(userId);

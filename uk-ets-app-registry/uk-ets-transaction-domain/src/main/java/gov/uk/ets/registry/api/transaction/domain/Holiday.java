@@ -31,4 +31,7 @@ public class Holiday {
     @Temporal(TemporalType.DATE)
     private Date date;
 
+    @Column(name = "review_email_sent")
+    private boolean reviewEmailSent;
+
 }

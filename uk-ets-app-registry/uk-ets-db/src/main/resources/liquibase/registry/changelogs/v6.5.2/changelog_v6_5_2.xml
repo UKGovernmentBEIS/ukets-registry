@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+
+    <changeSet id="6_3_0_ADD_AUTO_SEND_CLAIM_INVITATION_ENABLED_COLUMN_TO_COMPLIANT_ENTITY" author="dimopoulosc" context="migrate">
+        <comment>Add auto send claim invitation enabled flag column to compliant entity table</comment>
+        <sql>
+            ALTER TABLE "holiday" ADD COLUMN IF NOT EXISTS "review_email_sent" BOOLEAN DEFAULT FALSE;
+            COMMENT ON COLUMN "holiday"."review_email_sent" IS 'A flag that indicates whether a review email was sent for this bank holiday.';
+        </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE "holiday" DROP COLUMN IF EXISTS "review_email_sent";
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

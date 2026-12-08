@@ -13,6 +13,7 @@ import {
 import {
   AccountDetails,
   AccountHoldingsResult,
+  AccountRAContact,
   AccountType,
 } from '@shared/model/account';
 import { AccountAllocation } from '@shared/model/account/account-allocation';
@@ -52,6 +53,8 @@ export interface AccountState {
   hasOperatorUpdatePendingApproval: boolean;
   excludeBillingRemarks: string;
   autoSendClaimInvitationUpdated: boolean;
+  candidateRAContacts: Array<AccountRAContact>;
+  candidateRAContactsLoaded: boolean;
 }
 
 export const initialState: AccountState = {
@@ -109,6 +112,8 @@ export const initialState: AccountState = {
   hasOperatorUpdatePendingApproval: null,
   excludeBillingRemarks: null,
   autoSendClaimInvitationUpdated: false,
+  candidateRAContacts: [],
+  candidateRAContactsLoaded: false,
 };
 
 const accountReducer = createReducer(
@@ -138,6 +143,16 @@ const accountReducer = createReducer(
         account.accountDetailsSameBillingAddress;
     }
   ),
+  mutableOn(AccountDetailsActions.loadCandidateRAContacts, (state) => {
+    state.candidateRAContactsLoaded = false;
+  }),
+  mutableOn(
+    AccountDetailsActions.loadCandidateRAContactsSuccess,
+    (state, { candidateRAContacts }) => {
+      state.candidateRAContacts = candidateRAContacts;
+      state.candidateRAContactsLoaded = true;
+    }
+  ),
   mutableOn(
     AccountDetailsActions.updateAccountDetails,
     (state, { accountDetails }) => {
@@ -149,6 +164,7 @@ const accountReducer = createReducer(
   ),
   mutableOn(AccountDetailsActions.clearAccountDetailsUpdate, (state) => {
     state.updateAccountDetails = null;
+    state.candidateRAContactsLoaded = false;
   }),
   mutableOn(
     AccountDetailsActions.fetchAccountOperatorPendingApprovalSuccess,

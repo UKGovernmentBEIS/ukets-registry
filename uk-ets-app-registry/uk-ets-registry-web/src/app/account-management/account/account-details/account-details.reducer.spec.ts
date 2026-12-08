@@ -1,5 +1,6 @@
 import {
   AccountState,
+  initialState,
   reducer,
 } from '@account-management/account/account-details/account.reducer';
 import { AccountType } from '@shared/model/account';
@@ -8,6 +9,8 @@ import {
   fetchAccountAllocationSuccess,
   loadAccountDetails,
   clearAccountAllocation,
+  loadCandidateRAContactsSuccess,
+  loadCandidateRAContacts,
 } from '@account-management/account/account-details/account.actions';
 import { verifyBeforeAndAfterActionDispatched } from '../../../../testing/helpers/reducer.test.helper';
 import { AccountAllocation } from '@shared/model/account/account-allocation';
@@ -45,6 +48,8 @@ describe('Account Details reducer', () => {
     transactionsAllowed: null,
     canBeClosed: null,
     pendingARRequests: null,
+    addedARs: null,
+    removedARs: null,
     kyotoAccountType: null,
   };
 
@@ -79,10 +84,12 @@ describe('Account Details reducer', () => {
     transactionsAllowed: null,
     canBeClosed: null,
     pendingARRequests: null,
+    addedARs: 1,
+    removedARs: 0,
     kyotoAccountType: null,
   };
 
-  it('After fetch account details action have been dispatched, the account details loaded flag should be set to false', () => {
+  test('After fetch account details action have been dispatched, the account details loaded flag should be set to false', () => {
     verifyBeforeAndAfterActionDispatched<AccountState>(
       reducer,
       {
@@ -105,6 +112,10 @@ describe('Account Details reducer', () => {
         accountHolderFiles: [],
         selectedTrustedAccountFullIdentifier: null,
         hasOperatorUpdatePendingApproval: false,
+        excludeBillingRemarks: null,
+        autoSendClaimInvitationUpdated: false,
+        candidateRAContacts: null,
+        candidateRAContactsLoaded: false,
       },
       (state) => {
         expect(state.accountDetailsLoaded).toBeTruthy();
@@ -114,7 +125,7 @@ describe('Account Details reducer', () => {
     );
   });
 
-  it(`After load account details action have been dispatched, the account details loaded flag should be set to true
+  test(`After load account details action have been dispatched, the account details loaded flag should be set to true
   and the new account and account id should be loaded to store.`, () => {
     verifyBeforeAndAfterActionDispatched<AccountState>(
       reducer,
@@ -138,6 +149,10 @@ describe('Account Details reducer', () => {
         accountHolderFiles: [],
         selectedTrustedAccountFullIdentifier: null,
         hasOperatorUpdatePendingApproval: false,
+        excludeBillingRemarks: null,
+        autoSendClaimInvitationUpdated: false,
+        candidateRAContacts: null,
+        candidateRAContactsLoaded: false,
       },
       (state) => {
         expect(state.accountDetailsLoaded).toBeFalsy();
@@ -156,10 +171,12 @@ describe('Account Details reducer', () => {
     );
   });
 
-  it(`When load account allocation load action  have been dispatched, then the account allocation should be set`, () => {
+  test(`When load account allocation load action  have been dispatched, then the account allocation should be set`, () => {
     const allocation: AccountAllocation = {
       standard: null,
       underNewEntrantsReserve: null,
+      groupedAllocations: null,
+      totals: null,
     };
     verifyBeforeAndAfterActionDispatched<AccountState>(
       reducer,
@@ -183,6 +200,10 @@ describe('Account Details reducer', () => {
         accountHolderFiles: [],
         selectedTrustedAccountFullIdentifier: null,
         hasOperatorUpdatePendingApproval: false,
+        excludeBillingRemarks: null,
+        autoSendClaimInvitationUpdated: false,
+        candidateRAContacts: null,
+        candidateRAContactsLoaded: false,
       },
       (state) => {
         expect(state.allocation).toBeFalsy();
@@ -196,10 +217,12 @@ describe('Account Details reducer', () => {
     );
   });
 
-  it('When clear account allocation action dispatched, then the allocation should be cleared', () => {
+  test('When clear account allocation action dispatched, then the allocation should be cleared', () => {
     const allocation: AccountAllocation = {
       standard: null,
       underNewEntrantsReserve: null,
+      groupedAllocations: null,
+      totals: null,
     };
 
     verifyBeforeAndAfterActionDispatched<AccountState>(
@@ -224,6 +247,10 @@ describe('Account Details reducer', () => {
         accountHolderFiles: [],
         selectedTrustedAccountFullIdentifier: null,
         hasOperatorUpdatePendingApproval: false,
+        excludeBillingRemarks: null,
+        autoSendClaimInvitationUpdated: false,
+        candidateRAContacts: null,
+        candidateRAContactsLoaded: false,
       },
       (state) => {
         expect(state.allocation).toBeTruthy();
@@ -231,6 +258,45 @@ describe('Account Details reducer', () => {
       clearAccountAllocation(),
       (state) => {
         expect(state.allocation).toBeFalsy();
+      }
+    );
+  });
+
+  test('When load candidate RA contacts action is dispatched, then state is unchanged', () => {
+    const nextState = reducer(initialState, loadCandidateRAContacts());
+
+    expect(nextState.candidateRAContacts).toEqual([]);
+    expect(nextState.candidateRAContactsLoaded).toBeFalsy();
+  });
+
+  test('When load candidate RA contacts success action is dispatched, then the candidate RA contacts should be set', () => {
+    verifyBeforeAndAfterActionDispatched<AccountState>(
+      reducer,
+      initialState,
+      (state) => {
+        expect(state.candidateRAContacts).toEqual([]);
+        expect(state.candidateRAContactsLoaded).toBeFalsy();
+      },
+      loadCandidateRAContactsSuccess({
+        candidateRAContacts: [
+          {
+            alsoKnownAs: 'test',
+            firstName: 'test',
+            lastName: 'test',
+            urid: 'test',
+          },
+        ],
+      }),
+      (state) => {
+        expect(state.candidateRAContacts).toEqual([
+          {
+            alsoKnownAs: 'test',
+            firstName: 'test',
+            lastName: 'test',
+            urid: 'test',
+          },
+        ]);
+        expect(state.candidateRAContactsLoaded).toBeTruthy();
       }
     );
   });
